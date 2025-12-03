@@ -1,0 +1,48 @@
+<div class="min-h-screen bg-gray-50 py-12">
+  <div class="max-w-2xl mx-auto bg-white shadow-xl rounded-xl p-10 border border-gray-200">
+
+    <!-- TITLE -->
+    <h1 class="text-3xl font-extrabold text-gray-800 mb-8">
+      Apply for <span class="text-blue-600"><%= @job.title %></span>
+    </h1>
+
+    <!-- FORM -->
+    <%= form_with url: new_job_application_path(@job.slug), 
+                  method: :post,
+                  local: true,
+                  multipart: true,
+                  data: { turbo: false },
+                  class: "space-y-8" do |f| %>
+
+      <!-- COVER LETTER -->
+      <div>
+        <label class="block mb-2 text-gray-700 font-semibold text-lg">Cover Letter</label>
+        <%= f.text_area :cover_letter, rows: 8,
+            class: "w-full border border-gray-300 rounded-lg p-3 text-gray-700 shadow-sm focus:ring-blue-500 focus:border-blue-500" %>
+      </div>
+
+      <!-- RESUME UPLOAD -->
+      <div>
+        <label class="block mb-2 text-gray-700 font-semibold text-lg">
+          Upload Resume <span class="text-gray-500 text-sm">(PDF only)</span>
+        </label>
+
+        <%= f.file_field :resume,
+          accept: "application/pdf",
+          class: "w-full border border-gray-300 bg-white rounded-lg p-2 shadow-sm cursor-pointer focus:ring-blue-500 focus:border-blue-500" %>
+      </div>
+
+      <!-- SUBMIT BUTTON -->
+      <div class="pt-4 text-right">
+        <%= f.submit "Submit Application",
+              class: "px-8 py-3 bg-blue-600 text-white text-lg font-semibold rounded-lg hover:bg-blue-700 transition shadow" %>
+      </div>
+
+    <% end %>
+
+    <!-- BACK LINK -->
+    <%= link_to "← Back to Job", job_path(@job.slug),
+          class: "text-blue-600 hover:underline mt-6 block text-sm" %>
+
+  </div>
+</div>

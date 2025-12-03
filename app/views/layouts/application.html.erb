@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Jobboard</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-gray-100 min-h-screen">
+
+    <!-- FLASH MESSAGES -->
+    <div class="max-w-3xl mx-auto mt-6">
+      <% Rails.logger.debug "FLASH CONTENTS: #{flash.to_hash.inspect}" %>
+      <% flash.each do |key, message| %>
+        <% alert_class = key == "alert" ? "bg-red-100 border-red-300 text-red-800" : "bg-green-100 border-green-300 text-green-800" %>
+
+        <div class="<%= alert_class %> border px-4 py-3 rounded mb-4">
+          <%= message %>
+        </div>
+      <% end %>
+    </div>
+
+    <%= yield %>
+
+  </body>
+</html>
