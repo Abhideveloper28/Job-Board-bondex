@@ -1,0 +1,96 @@
+version: "3.9"
+
+services:
+  rails:
+    build: .
+    container_name: rails_app
+    command: bash -c "bundle exec rails db:migrate && bundle exec rails db:seed && bundle exec rails s -b 0.0.0.0"
+    ports:
+      - "3000:3000"
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgres://postgres:password@db:5432/jobboard_development
+      REDIS_URL: redis://redis:6379/1
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - railsnet
+    profiles:
+      - dev
+
+  rails_prod:
+    build: .
+    container_name: rails_app_prod
+    environment:
+      RAILS_ENV: production
+      DATABASE_URL: postgres://postgres:password@db:5432/jobboard_production
+      REDIS_URL: redis://redis:6379/1
+    command: bash -c "bundle exec rails db:migrate && bundle exec puma -C config/puma.rb"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - railsnet
+    profiles:
+      - prod
+
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      # CREATE ALL YOUR EXISTING DATABASES
+
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker-initdb:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - railsnet
+
+  redis:
+    image: redis:7
+    container_name: redis_server
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 5s
+      retries: 5
+    networks:
+      - railsnet
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx_proxy
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      rails_prod:
+        condition: service_started
+    networks:
+      - railsnet
+    profiles:
+      - prod
+
+volumes:
+  pgdata:
+  redisdata:
+
+networks:
+  railsnet:
