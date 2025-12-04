@@ -2,13 +2,14 @@ module Api
   module V1
     class JobsController < Api::V1::BaseController
       before_action :set_job, only: [:show, :edit, :update, :destroy]
+      before_action :require_employer!, only: [:create]
 
       def index
         jobs = Job.active
 
         if user_signed_in?
           if current_user.employer?
-            @jobs = current_user.jobs
+            @jobs = current_user.jobs.active
           else
             @jobs = Job.published
           end
@@ -19,7 +20,7 @@ module Api
         respond_to do |format|
             format.html
             format.json  { render json: @jobs }
-          end
+        end
       end
 
       def show
@@ -52,8 +53,8 @@ module Api
       end
 
       def edit
-  authorize @job
-end
+        authorize @job
+      end
 
       def update
         if @job.update(job_params)

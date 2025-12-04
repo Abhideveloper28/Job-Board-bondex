@@ -3,23 +3,32 @@ module Api
     class ApplicationsController < Api::V1::BaseController
       include Rails.application.routes.url_helpers
       before_action :authenticate_user!
-      before_action :set_job, only: [:index, :create]
+      before_action :set_job, only: [:index, :create], if: -> { params[:job_id].present? }
       before_action :set_application, only: [:show, :update]
 
-      def index
-        unless current_user == @job.employer
-          return render json: { error: "Not authorized" }, status: :forbidden
+     def index
+      if current_user.employer?
+        unless @job
+          return render json: { error: "Job not specified" }, status: :unprocessable_entity
         end
 
-        applications = @job.applications
-        render json: applications
+        @applications = @job.applications
+      else
+        @applications = current_user.applications
       end
+
+      respond_to do |format|
+        format.json { render json: @applications }
+        format.html
+      end
+    end
+
 
       def new
         @job = Job.find_by!(slug: params[:job_id])
         @application = Application.new
         respond_to do |format|
-          format.html # renders new.html.erb
+          format.html
         end
       end
 
@@ -39,6 +48,7 @@ module Api
         @application.resume.attach(params[:resume]) if params[:resume].present?
 
         if @application.save
+          ApplicationSubmittedMailer.notify_employer(@application).deliver_later
           respond_to do |format|
             format.html { redirect_to job_path(@job.slug), notice: "Application submitted successfully!" }
             format.json { render json: application_json(@application), status: :created }
@@ -55,16 +65,45 @@ module Api
         render json: @application
       end
 
-      def update
-        # Only job owner can update application
+     def update
         unless current_user == @application.job.employer
-          return render json: { error: "Not authorized" }, status: :forbidden
+          respond_to do |format|
+            format.html do
+              redirect_back fallback_location: api_v1_applications_path,
+                            alert: "Not authorized"
+            end
+
+            format.json do
+              render json: { error: "Not authorized" }, status: :forbidden
+            end
+          end
+          return
         end
 
         if @application.update(application_params)
-          render json: @application
+          ApplicationSubmittedMailer.status_updated(@application).deliver_now
+          respond_to do |format|
+            format.html do
+              redirect_back fallback_location: api_v1_applications_path(job_id: @application.job_id),
+                            notice: "Application updated successfully!"
+            end
+
+            format.json do
+              render json: @application, status: :ok
+            end
+          end
         else
-          render json: { errors: @application.errors.full_messages }, status: :unprocessable_entity
+          respond_to do |format|
+            format.html do
+              redirect_back fallback_location: api_v1_applications_path(job_id: @application.job_id),
+                            alert: @application.errors.full_messages.to_sentence
+            end
+
+            format.json do
+              render json: { errors: @application.errors.full_messages },
+                     status: :unprocessable_entity
+            end
+          end
         end
       end
 

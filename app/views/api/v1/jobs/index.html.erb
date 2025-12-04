@@ -1,83 +1,103 @@
-<!-- PAGE CONTAINER -->
 <div class="min-h-screen bg-gray-50 py-12">
 
   <div class="max-w-4xl mx-auto px-4">
 
-    <!-- PAGE TITLE -->
     <h1 class="text-4xl font-extrabold text-gray-800 mb-10 text-center">
       Job Listings
     </h1>
 
-    <!-- ADD JOB BUTTON -->
     <% if current_user&.employer? %>
       <div class="text-right mb-8">
         <%= link_to "➕ Add Job",
-            new_job_path,
-            class: "inline-block px-6 py-3 bg-green-600 text-white font-bold rounded-lg shadow hover:bg-green-700 transition" %>
+          new_job_path,
+          class: "inline-block px-6 py-3 bg-green-600 text-white font-bold rounded-lg shadow hover:bg-green-700 transition" %>
       </div>
     <% end %>
 
-    <!-- JOB LIST -->
-    <div class="space-y-6">
+    <div class="space-y-10">
 
       <% @jobs.each do |job| %>
-        <!-- JOB CARD -->
-        <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 hover:shadow-xl hover:-translate-y-0.5 transition transform">
 
-          <!-- TITLE -->
-          <h2 class="text-2xl font-semibold text-blue-700 hover:underline">
-            <%= link_to job.title, job_path(job) %>
-          </h2>
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden hover:shadow-2xl transition">
 
-          <!-- DESCRIPTION -->
-          <p class="text-gray-600 mt-3 leading-relaxed">
-            <%= truncate(job.description, length: 180) %>
-          </p>
+          <div class="p-6">
 
-          <!-- META INFO -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 text-gray-700 text-sm">
+            <h2 class="text-2xl font-semibold text-blue-700 hover:underline">
+              <%= link_to job.title, job_path(job) %>
+            </h2>
 
-            <!-- LOCATION -->
-            <div class="flex items-center gap-2">
-              <span class="text-red-500 text-lg">📍</span>
-              <span><%= job.location %></span>
-            </div>
+            <p class="text-gray-600 mt-3 leading-relaxed">
+              <%= truncate(job.description, length: 180) %>
+            </p>
 
-            <!-- CATEGORY -->
-            <div class="flex items-center gap-2">
-              <span class="text-green-600 text-lg">🧩</span>
-              <span class="capitalize"><%= job.category %></span>
-            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-8 text-gray-700 text-sm">
 
-            <!-- SALARY -->
-            <div class="flex items-center gap-2">
-              <span class="text-yellow-500 text-lg">💰</span>
-              <span>
-                ₹<%= number_with_delimiter(job.salary_min) %> – 
-                ₹<%= number_with_delimiter(job.salary_max) %>
-              </span>
+              <div class="flex items-center gap-3 bg-gray-100 p-3 rounded-lg">
+                <span class="text-red-500 text-xl">📍</span>
+                <span><%= job.location %></span>
+              </div>
+
+              <div class="flex items-center gap-3 bg-gray-100 p-3 rounded-lg">
+                <span class="text-green-600 text-xl">🧩</span>
+                <span class="capitalize"><%= job.category %></span>
+              </div>
+
+              <div class="flex items-center gap-3 bg-gray-100 p-3 rounded-lg">
+                <span class="text-yellow-500 text-xl">💰</span>
+                <span>
+                  ₹<%= number_with_delimiter(job.salary_min) %> –
+                  ₹<%= number_with_delimiter(job.salary_max) %>
+                </span>
+              </div>
+
             </div>
           </div>
 
-          <!-- BUTTONS -->
-          <div class="mt-6 text-right">
-            <%= link_to "View Details", job_path(job),
-                class: "inline-block px-5 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition" %>
+          <div class="bg-gray-100 px-6 py-4 flex flex-wrap justify-between items-center gap-3 border-t">
 
-            <% if current_user&.employer? && job.employer_id == current_user.id %>
-              <%= link_to "✏️ Edit Job",
+            <%= link_to "🔍 View Details",
+              job_path(job),
+              class: "px-5 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition" %>
+
+            <div class="flex flex-wrap gap-3">
+
+              <% if current_user&.employer? && job.employer_id == current_user.id %>
+
+                <%= link_to "✏️ Edit",
                   edit_job_path(job),
-                  class: "inline-block px-4 py-2 bg-yellow-500 text-white font-semibold rounded-lg hover:bg-yellow-600 transition ml-3" %>
-            <% end %>
-          </div>
+                  class: "px-4 py-2 bg-yellow-500 text-white font-semibold rounded-lg hover:bg-yellow-600 transition" %>
 
+                  <%= button_to "🗑️ Delete",
+                    job_path(job),
+                    method: :delete,
+                    data: { turbo_confirm: "Are you sure you want to delete this job?" },
+                    class: "px-4 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition" %>
+
+                <%= link_to "📄 View Applications",
+                api_v1_applications_path(job_id: job.slug),
+                class: "px-4 py-2 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 transition" %>
+
+              <% end %>
+
+              <% if current_user&.job_seeker? %>
+                <%= link_to "📄 My Applications",
+                  api_v1_applications_path,
+                  class: "px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition" %>
+              <% end %>
+
+            </div>
+
+          </div>
         </div>
+
       <% end %>
 
     </div>
 
     <% if @jobs.empty? %>
-      <p class="text-center text-gray-500 mt-10">No jobs available.</p>
+      <p class="text-center text-gray-500 mt-10 text-lg">
+        No jobs available.
+      </p>
     <% end %>
 
   </div>

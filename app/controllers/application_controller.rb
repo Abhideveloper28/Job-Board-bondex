@@ -1,6 +1,7 @@
 class ApplicationController < ActionController::Base
 	include Rails.application.routes.url_helpers
-def after_sign_in_path_for(resource)
+  
+  def after_sign_in_path_for(resource)
     main_app.api_v1_jobs_path
   end
 

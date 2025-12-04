@@ -18,6 +18,6 @@ class Job < ApplicationRecord
   scope :by_location, ->(loc) { where("location ILIKE ?", "%#{loc}%") if loc.present? }
 
   def soft_delete!
-    update!(deleted_at: Time.current)
+    update!(deleted_at: Time.current, status: "expired")
   end
 end
