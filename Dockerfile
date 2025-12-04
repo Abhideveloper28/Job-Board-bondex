@@ -1,14 +1,16 @@
-FROM ruby:3.2
 
-# Install OS dependencies
+
+
+FROM ruby:3.3.2
+
 RUN apt-get update -qq && apt-get install -y \
   build-essential \
   libpq-dev \
+  curl \
+  gnupg \
   nodejs \
+  yarn \
   && rm -rf /var/lib/apt/lists/*
-
-# Enable Yarn via corepack (works on Debian Bookworm)
-RUN corepack enable && corepack prepare yarn@stable --activate
 
 WORKDIR /app
 
