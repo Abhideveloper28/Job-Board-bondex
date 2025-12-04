@@ -1,0 +1,104 @@
+<div class="max-w-4xl mx-auto py-10">
+
+  <!-- PAGE TITLE -->
+  <h1 class="text-4xl font-extrabold text-gray-800 mb-8 text-center">
+    <% if current_user.employer? %>
+      Applications for <span class="text-blue-600"><%= @job.title %></span>
+    <% else %>
+      My Applications
+    <% end %>
+  </h1>
+
+  <% if @applications.any? %>
+
+    <div class="space-y-6">
+      <% @applications.each do |app| %>
+
+        <!-- APPLICATION CARD -->
+        <div class="bg-white rounded-xl shadow-md border border-gray-200 p-6 hover:shadow-lg transition">
+
+          <!-- HEADER (Applicant or Job Title) -->
+          <div class="flex justify-between items-start">
+            <% if current_user.employer? %>
+              <p class="text-xl font-semibold text-gray-800">
+                👤 Applicant: <span class="text-blue-700"><%= app.applicant.name %></span>
+              </p>
+            <% else %>
+              <p class="text-xl font-semibold text-gray-800">
+                💼 Job: 
+                <%= link_to app.job.title, job_path(app.job), class: "text-blue-700 hover:underline" %>
+              </p>
+            <% end %>
+          </div>
+
+          <!-- COVER LETTER -->
+          <div class="mt-4">
+            <p class="font-medium text-gray-700">📄 Cover Letter:</p>
+            <div class="mt-2 text-gray-600 bg-gray-50 p-4 rounded-lg border">
+              <%= simple_format(app.cover_letter) %>
+            </div>
+          </div>
+
+          <!-- STATUS DISPLAY -->
+          <div class="mt-4">
+            <span class="font-medium text-gray-700">Status:</span>
+            <span class="ml-2 px-3 py-1 text-sm rounded-full 
+              <%= case app.status
+                  when "pending" then "bg-yellow-100 text-yellow-700"
+                  when "reviewing" then "bg-blue-100 text-blue-700"
+                  when "accepted" then "bg-green-100 text-green-700"
+                  when "rejected" then "bg-red-100 text-red-700"
+                end %>">
+              <%= app.status.capitalize %>
+            </span>
+          </div>
+
+          <!-- DISPLAY RESUME -->
+          <% if app.resume.attached? %>
+            <div class="mt-4">
+              <strong class="text-gray-700">📎 Resume:</strong>
+              <%= link_to "Download",
+                  rails_blob_path(app.resume, disposition: "attachment"),
+                  class: "text-green-600 underline hover:text-green-800" %>
+            </div>
+          <% end %>
+
+          <!-- EMPLOYER STATUS UPDATE SECTION -->
+          <% if current_user.employer? %>
+            <div class="mt-6 pt-4 border-t flex items-center gap-3">
+
+              <%= form_with model: app,
+              url: api_v1_application_path(app),
+              method: :patch,
+              local: true,
+              scope: :application,
+              class: "flex items-center gap-3" do |f| %>
+
+              <%= f.select :status,
+                Application.statuses.keys.map { |s| [s.capitalize, s] },
+                { selected: app.status },
+                class: "px-3 py-2 border rounded-lg focus:ring focus:ring-blue-200" %>
+
+              <%= f.submit "Update Status",
+                class: "px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition" %>
+
+            <% end %>
+
+
+            </div>
+          <% end %>
+
+        </div>
+
+      <% end %>
+    </div>
+
+  <% else %>
+
+    <p class="text-center text-gray-500 mt-10 text-lg">
+      No applications found.
+    </p>
+
+  <% end %>
+
+</div>

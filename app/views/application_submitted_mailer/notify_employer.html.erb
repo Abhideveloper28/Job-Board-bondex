@@ -1,0 +1,20 @@
+<h2>New Application Received</h2>
+
+<p>
+  A new candidate has applied for your job:
+  <strong><%= @application.job.title %></strong>.
+</p>
+
+<p>
+  Applicant: <strong><%= @application.applicant.name %></strong>
+</p>
+
+<p>
+  Cover Letter:
+  <br>
+  <%= simple_format(@application.cover_letter) %>
+</p>
+
+<p>
+  You can view all applications in your dashboard.
+</p>
