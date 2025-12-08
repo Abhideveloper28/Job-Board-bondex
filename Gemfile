@@ -33,7 +33,7 @@ gem 'pundit'               # authorization
 
 # Background jobs
 gem 'sidekiq'
-gem "sidekiq-cron", "~> 1.10"
+gem "sidekiq-cron", "~> 2.3"
 
 
 # Search & performance
