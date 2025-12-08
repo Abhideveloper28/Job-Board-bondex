@@ -2,7 +2,7 @@ module Api
   module V1
     class ApplicationsController < Api::V1::BaseController
       include Rails.application.routes.url_helpers
-      before_action :authenticate_user!
+      before_action :authenticate_api_user
       before_action :set_job, only: [:index, :create], if: -> { params[:job_id].present? }
       before_action :set_application, only: [:show, :update]
 
@@ -14,7 +14,7 @@ module Api
 
         @applications = @job.applications
       else
-        @applications = current_user.applications
+        return render json: { error: "Not authorized" }, status: :forbidden
       end
 
       respond_to do |format|

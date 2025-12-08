@@ -16,8 +16,10 @@ rescue ActiveRecord::PendingMigrationError => e
   puts e.to_s.strip
   exit 1
 end
+Dir[Rails.root.join("spec/support/**/*.rb")].sort.each { |f| require f }
 
 RSpec.configure do |config|
+   config.include AuthHelpers
   #
   # FactoryBot shortcuts: create(:user)
   #
